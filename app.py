@@ -43,5 +43,49 @@ def kontakt():
 def varer():
     return render_template("varer.html", bake = bakevarer, drikke = drikker)
 
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if request.method == "POST":
+        brukernavn = request.form["brukernavn"]
+        passord = request.form["passord"]
+
+        conn = get_conn()
+        cur = conn.cursor()
+        cur.execute(
+            "INSERT INTO brukere (brukernavn, passord) VALUES (%s, %s)",
+            (brukernavn, passord)
+        )
+        conn.commit()
+        cur.close()
+        conn.close()
+        return redirect("/login")
+
+    return render_template("register.html")
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    feil = None
+    if request.method == "POST":
+        brukernavn = request.form["brukernavn"]
+        passord = request.form["passord"]
+
+        conn = get_conn()
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT navn FROM brukere WHERE brukernavn=%s AND passord=%s",
+            (brukernavn, passord)
+        )
+        user = cur.fetchone()
+        cur.close()
+        conn.close()
+
+        if user:
+            session["navn"] = user[0]
+            return redirect("/welcome")
+        else:
+            feil = "Feil brukernavn eller passord"
+
+    return render_template("login.html", feil=feil)
+
 if __name__ == "__main__":
     app.run()
