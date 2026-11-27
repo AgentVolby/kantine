@@ -1,8 +1,17 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, request, redirect
 from data import kontakter, bakevarer, drikker, menydag
 from datetime import datetime
+import mysql.connector
 
 app = Flask(__name__)
+
+def get_conn():
+    return mysql.connector.connect(
+        host="172.20.128.35",
+        user="oskar",
+        password="bigz",
+        database="kantinelogin"
+    )
 
 @app.route("/")
 def index():
