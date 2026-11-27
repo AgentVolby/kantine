@@ -18,6 +18,12 @@
                 <a class="text textlink orange" href="/meny">Meny</a>
                 <a class="text textlink orange" href="/varer">Varer</a>
                 <a class="text textlink orange" href="/kontakt">Kontakt</a>
+                {% if request.args.get('brukernavn') %}
+                    <p>{{ request.args.get('brukernavn') }}</p>
+                {% else %}
+                    <a class="text textlink orange" href="/login">Login</a>
+                    <a class="text textlink orange" href="/register">Register</a>
+                {% endif %}
             </div>
         </div>
     </nav>

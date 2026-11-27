@@ -1,15 +1,16 @@
-from flask import Flask, render_template, request, redirect
+from flask import Flask, render_template, request, redirect, session, url_for
 from data import kontakter, bakevarer, drikker, menydag
 from datetime import datetime
 import mysql.connector
 
 app = Flask(__name__)
+app.secret_key = "hemmelig-nok"
 
 def get_conn():
     return mysql.connector.connect(
         host="172.20.128.35",
-        user="oskar",
-        password="bigz",
+        user="tester",
+        password="tester",
         database="kantinelogin"
     )
 
@@ -66,22 +67,22 @@ def register():
 def login():
     feil = None
     if request.method == "POST":
-        brukernavn = request.form["brukernavn"]
+        brukernavnn = request.form["brukernavn"]
         passord = request.form["passord"]
 
         conn = get_conn()
         cur = conn.cursor()
         cur.execute(
-            "SELECT navn FROM brukere WHERE brukernavn=%s AND passord=%s",
-            (brukernavn, passord)
+            "SELECT brukernavn FROM brukere WHERE brukernavn=%s AND passord=%s",
+            (brukernavnn, passord)
         )
         user = cur.fetchone()
         cur.close()
         conn.close()
 
         if user:
-            session["navn"] = user[0]
-            return redirect("/welcome")
+            session["brukernavn"] = user[0]
+            return redirect(url_for("index", brukernavn = brukernavnn))
         else:
             feil = "Feil brukernavn eller passord"
 
